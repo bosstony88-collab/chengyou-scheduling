@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, boolean, json } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, boolean, json, double, uniqueIndex } from "drizzle-orm/mysql-core";
 
 // ─── 用戶表 ───────────────────────────────────────────────
 export const users = mysqlTable("users", {
@@ -69,6 +69,9 @@ export const classrooms = mysqlTable("classrooms", {
   floor: varchar("floor", { length: 16 }),
   equipment: json("equipment").$type<string[]>(),
   isActive: boolean("isActive").default(true).notNull(),
+  /** 選填，設定後老師打卡時會做地理圍籬檢查；null = 不強制檢查地點 */
+  latitude: double("latitude"),
+  longitude: double("longitude"),
   deletedAt: timestamp("deletedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
@@ -210,3 +213,144 @@ export const auditLogs = mysqlTable("audit_logs", {
 
 export type AuditLog = typeof auditLogs.$inferSelect;
 export type InsertAuditLog = typeof auditLogs.$inferInsert;
+
+// ─── 教師鐘點費率（歷史區間，費率調整不影響過去月份已結算的金額） ─────
+export const teacherRates = mysqlTable("teacher_rates", {
+  id: int("id").autoincrement().primaryKey(),
+  teacherId: int("teacherId").references(() => teachers.id).notNull(),
+  /** null = 該老師的預設費率，適用所有課程；有值 = 只適用該課程 */
+  courseId: int("courseId").references(() => courses.id),
+  ratePerSession: int("ratePerSession").notNull(),
+  effectiveFrom: timestamp("effectiveFrom").notNull(),
+  /** null = 目前生效中 */
+  effectiveTo: timestamp("effectiveTo"),
+  createdBy: int("createdBy").references(() => users.id),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type TeacherRate = typeof teacherRates.$inferSelect;
+export type InsertTeacherRate = typeof teacherRates.$inferInsert;
+
+// ─── 教師打卡記錄（每筆對應排課表某一天的實際發生場次） ─────────
+export const teacherClockRecords = mysqlTable("teacher_clock_records", {
+  id: int("id").autoincrement().primaryKey(),
+  teacherId: int("teacherId").references(() => teachers.id).notNull(),
+  scheduleId: int("scheduleId").references(() => schedules.id).notNull(),
+  /** 這堂課實際發生的日期（schedules 是週期性範本，這裡才是具體哪一天） */
+  classDate: timestamp("classDate").notNull(),
+  clockInAt: timestamp("clockInAt"),
+  clockInLat: double("clockInLat"),
+  clockInLng: double("clockInLng"),
+  clockInAccuracyM: int("clockInAccuracyM"),
+  clockInDeviceId: varchar("clockInDeviceId", { length: 128 }),
+  clockOutAt: timestamp("clockOutAt"),
+  clockOutLat: double("clockOutLat"),
+  clockOutLng: double("clockOutLng"),
+  clockOutDeviceId: varchar("clockOutDeviceId", { length: 128 }),
+  /** pending: 剛打卡未覆核 / verified: 計入結算 / flagged: 有異常待主任覆核 / rejected: 主任判定不計入 */
+  status: mysqlEnum("status", ["pending", "verified", "flagged", "rejected"]).default("pending").notNull(),
+  /** geofence_fail | new_device | late | early_leave | no_clockout | out_of_window */
+  flagReason: varchar("flagReason", { length: 32 }),
+  verifiedBy: int("verifiedBy").references(() => users.id),
+  verifiedAt: timestamp("verifiedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, table => ({
+  // 同一堂排定課同一天最多一筆打卡記錄——擋住重複打卡灌水結算次數的資料層防線，
+  // 不只靠應用層邏輯（應用層也會擋，這是雙重保險，資料完整性不該只靠 app code）。
+  uniqueSchedulePerDate: uniqueIndex("teacher_clock_records_schedule_date_unique").on(table.scheduleId, table.classDate),
+}));
+
+export type TeacherClockRecord = typeof teacherClockRecords.$inferSelect;
+export type InsertTeacherClockRecord = typeof teacherClockRecords.$inferInsert;
+
+// ─── 薪資結算批次（每分校每月一批，核准後鎖定不可再改） ─────────
+export const payrollRuns = mysqlTable("payroll_runs", {
+  id: int("id").autoincrement().primaryKey(),
+  branch: varchar("branch", { length: 64 }),
+  periodYear: int("periodYear").notNull(),
+  periodMonth: int("periodMonth").notNull(),
+  status: mysqlEnum("status", ["draft", "reviewing", "approved", "paid"]).default("draft").notNull(),
+  generatedAt: timestamp("generatedAt").defaultNow().notNull(),
+  approvedBy: int("approvedBy").references(() => users.id),
+  approvedAt: timestamp("approvedAt"),
+  totalAmount: int("totalAmount").default(0).notNull(),
+});
+
+export type PayrollRun = typeof payrollRuns.$inferSelect;
+export type InsertPayrollRun = typeof payrollRuns.$inferInsert;
+
+// ─── 薪資結算明細（每批次每老師一筆） ───────────────────────────
+export const payrollLineItems = mysqlTable("payroll_line_items", {
+  id: int("id").autoincrement().primaryKey(),
+  payrollRunId: int("payrollRunId").references(() => payrollRuns.id).notNull(),
+  teacherId: int("teacherId").references(() => teachers.id).notNull(),
+  sessionCount: int("sessionCount").default(0).notNull(),
+  /** 結算當下的費率快照，之後費率再調整不會回溯改變已結算月份 */
+  ratePerSession: int("ratePerSession").notNull(),
+  subtotal: int("subtotal").notNull(),
+  /** 主任覆核調整金額（可正可負），必須搭配 adjustmentReason */
+  adjustment: int("adjustment").default(0).notNull(),
+  adjustmentReason: text("adjustmentReason"),
+  finalAmount: int("finalAmount").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type PayrollLineItem = typeof payrollLineItems.$inferSelect;
+export type InsertPayrollLineItem = typeof payrollLineItems.$inferInsert;
+
+// ─── 教師合約（電子簽署，內部留存等級，非對外具強法律效力簽章） ─────
+export const teacherContracts = mysqlTable("teacher_contracts", {
+  id: int("id").autoincrement().primaryKey(),
+  teacherId: int("teacherId").references(() => teachers.id).notNull(),
+  contractType: varchar("contractType", { length: 32 }).notNull(),
+  fileUrl: text("fileUrl"),
+  startDate: timestamp("startDate"),
+  endDate: timestamp("endDate"),
+  status: mysqlEnum("status", ["draft", "pending_signature", "signed", "terminated"]).default("draft").notNull(),
+  signedAt: timestamp("signedAt"),
+  signatureName: varchar("signatureName", { length: 128 }),
+  signatureIp: varchar("signatureIp", { length: 64 }),
+  signatureUserAgent: text("signatureUserAgent"),
+  createdBy: int("createdBy").references(() => users.id),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type TeacherContract = typeof teacherContracts.$inferSelect;
+export type InsertTeacherContract = typeof teacherContracts.$inferInsert;
+
+// ─── 教師證照（到期日獨立計算，不存快取狀態避免資料過期） ─────────
+export const teacherCertificates = mysqlTable("teacher_certificates", {
+  id: int("id").autoincrement().primaryKey(),
+  teacherId: int("teacherId").references(() => teachers.id).notNull(),
+  certType: varchar("certType", { length: 64 }).notNull(),
+  certNumber: varchar("certNumber", { length: 128 }),
+  issuedDate: timestamp("issuedDate"),
+  expiryDate: timestamp("expiryDate"),
+  fileUrl: text("fileUrl"),
+  /** 僅代表人資是否已核實這張證照的真偽，到期與否一律用 expiryDate 現算，不存快取狀態 */
+  verificationStatus: mysqlEnum("verificationStatus", ["pending_verification", "verified", "rejected"]).default("pending_verification").notNull(),
+  verifiedBy: int("verifiedBy").references(() => users.id),
+  verifiedAt: timestamp("verifiedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type TeacherCertificate = typeof teacherCertificates.$inferSelect;
+export type InsertTeacherCertificate = typeof teacherCertificates.$inferInsert;
+
+// ─── 教學評鑑（雙向留痕：評鑑人打分 + 老師可回覆） ───────────────
+export const teacherEvaluations = mysqlTable("teacher_evaluations", {
+  id: int("id").autoincrement().primaryKey(),
+  teacherId: int("teacherId").references(() => teachers.id).notNull(),
+  evaluatorId: int("evaluatorId").references(() => users.id).notNull(),
+  period: varchar("period", { length: 32 }).notNull(),
+  rubricScores: json("rubricScores").$type<Record<string, number>>(),
+  finalScore: int("finalScore"),
+  comments: text("comments"),
+  status: mysqlEnum("status", ["draft", "submitted", "acknowledged"]).default("draft").notNull(),
+  teacherResponse: text("teacherResponse"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type TeacherEvaluation = typeof teacherEvaluations.$inferSelect;
+export type InsertTeacherEvaluation = typeof teacherEvaluations.$inferInsert;

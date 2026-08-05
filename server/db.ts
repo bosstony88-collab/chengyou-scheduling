@@ -1,6 +1,6 @@
 import { eq, and, desc, sql, isNull, like, or, ne, SQL } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, teachers, courses, classrooms, schedules, candidates, interviewScores, students, attendance, teacherComments, auditLogs, scheduleConfirmations } from "../drizzle/schema";
+import { InsertUser, users, teachers, courses, classrooms, schedules, candidates, interviewScores, students, attendance, teacherComments, auditLogs, scheduleConfirmations, teacherRates } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 /**
@@ -104,6 +104,27 @@ export async function getTeacherById(id: number) {
   if (!db) return undefined;
   const result = await db.select().from(teachers).where(eq(teachers.id, id)).limit(1);
   return result[0];
+}
+
+/** 用登入者的 users.id 反查對應的 teachers 記錄——老師自助門戶/打卡等自助功能都靠這個定位「我是哪位老師」 */
+export async function getTeacherByUserId(userId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(teachers).where(eq(teachers.userId, userId)).limit(1);
+  return result[0];
+}
+
+export async function listTeacherRates(teacherId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(teacherRates).where(eq(teacherRates.teacherId, teacherId)).orderBy(desc(teacherRates.effectiveFrom));
+}
+
+export async function createTeacherRate(input: { teacherId: number; courseId: number | null; ratePerSession: number; effectiveFrom: Date; createdBy: number }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db.insert(teacherRates).values(input);
+  return { id: Number(result[0].insertId) };
 }
 
 // ─── Courses ──────────────────────────────────────────────

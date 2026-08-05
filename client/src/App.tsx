@@ -26,6 +26,9 @@ const ConfirmSchedule = lazy(() => import("./pages/ConfirmSchedule"));
 const HelpGuide = lazy(() => import("./pages/HelpGuide"));
 const DataQuality = lazy(() => import("./pages/DataQuality"));
 const CancelledSchedules = lazy(() => import("./pages/CancelledSchedules"));
+const ClockIn = lazy(() => import("./pages/ClockIn"));
+const TeacherPortal = lazy(() => import("./pages/TeacherPortal"));
+const Payroll = lazy(() => import("./pages/Payroll"));
 
 function PageLoader() {
   return (
@@ -62,6 +65,9 @@ function Router() {
         <Route path="/help" component={HelpGuide} />
         <Route path="/data-quality" component={DataQuality} />
         <Route path="/cancelled-schedules" component={CancelledSchedules} />
+        <Route path="/clock-in" component={ClockIn} />
+        <Route path="/teacher-portal" component={TeacherPortal} />
+        <Route path="/payroll" component={Payroll} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
       </Switch>

@@ -16,6 +16,8 @@ import { timetableRouter } from "./routers/timetable";
 import { studentsRouter } from "./routers/students";
 import { schedulePreCheckRouter } from "./routers/schedulePreCheck";
 import { exportRouter, alertsRouter, auditRouter } from "./routers/admin-tools";
+import { payrollRouter } from "./routers/payroll";
+import { teacherPortalRouter } from "./routers/teacherPortal";
 
 export const appRouter = router({
   system: systemRouter,
@@ -73,6 +75,8 @@ export const appRouter = router({
   warroom: warroomRouter,
   alerts: alertsRouter,
   audit: auditRouter,
+  payroll: payrollRouter,
+  teacherPortal: teacherPortalRouter,
 });
 
 export type AppRouter = typeof appRouter;

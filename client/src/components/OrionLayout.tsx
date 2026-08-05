@@ -6,7 +6,7 @@ import {
   LayoutDashboard, Users, BookOpen, Building2, Calendar,
   UserPlus, ClipboardCheck, GraduationCap, Shield, LogOut,
   Menu, X, ChevronLeft, ChevronRight, Table2, Brain, Users2, Activity, Layers,
-  Star, Search, HelpCircle, DatabaseZap, ArchiveRestore
+  Star, Search, HelpCircle, DatabaseZap, ArchiveRestore, Clock, FileText, Wallet
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -23,6 +23,8 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
+  { icon: Clock, label: "我的打卡", path: "/clock-in", roles: ["teacher"], color: "emerald" },
+  { icon: FileText, label: "老師自助門戶", path: "/teacher-portal", roles: ["teacher"], color: "violet" },
   { icon: Layers, label: "課表管理", path: "/branch-timetable", roles: ["super_admin", "hr_admin", "scheduler_admin"], color: "indigo" },
   { icon: LayoutDashboard, label: "總覽儀表板", path: "/dashboard", roles: ["super_admin", "hr_admin", "scheduler_admin"], color: "blue" },
   { icon: Users, label: "師資管理", path: "/teachers", roles: ["super_admin", "hr_admin", "scheduler_admin"], color: "violet" },
@@ -38,6 +40,7 @@ const NAV_ITEMS: NavItem[] = [
   // [ARCHIVED] 學生管理 — 功能暫停，程式碼保留
   // { icon: Users2, label: "學生管理", path: "/students", roles: ["super_admin", "hr_admin", "scheduler_admin"], color: "teal" },
   { icon: UserPlus, label: "招聘管理", path: "/recruitment", roles: ["super_admin", "hr_admin"], color: "pink" },
+  { icon: Wallet, label: "鐘點費結算", path: "/payroll", roles: ["super_admin", "hr_admin", "scheduler_admin"], color: "amber" },
   // [ARCHIVED] 家長入口 — 功能暫停，程式碼保留
   // { icon: GraduationCap, label: "家長入口", path: "/parent", roles: ["parent"], color: "lime" },
   { icon: Shield, label: "稽核日誌", path: "/audit", roles: ["super_admin"], color: "slate" },
@@ -110,8 +113,9 @@ export default function OrionLayout({ children }: { children: React.ReactNode })
 
   const filteredNav = useMemo(() => {
     if (!user) return [];
-    // 目前開放所有登入使用者完整權限，顯示所有導航項目
-    return NAV_ITEMS;
+    // 依角色過濾導覽選單，跟後端 adminProcedure 的角色檢查對齊——不再是
+    // 「登入就顯示全部」，避免選單顯示了使用者實際上一按就會被後端擋下的功能。
+    return NAV_ITEMS.filter(item => item.roles.includes(user.role));
   }, [user]);
 
   const favoriteItems = useMemo(() => {

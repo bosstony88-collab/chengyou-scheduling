@@ -76,6 +76,12 @@ describe("adminProcedure RBAC enforcement", () => {
       const caller = appRouter.createCaller(ctx);
       await expect(caller.teachers.delete({ id: 1 })).rejects.toMatchObject({ code: "FORBIDDEN" });
       await expect(caller.students.list()).rejects.toMatchObject({ code: "FORBIDDEN" });
+      // P2 additions — same gate, tested from day one this time (unlike the
+      // original adminProcedure gap, which shipped with zero role-rejection tests).
+      await expect(caller.payroll.generateRun({ periodYear: 2026, periodMonth: 1 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+      await expect(caller.payroll.rates.upsert({ teacherId: 1, ratePerSession: 3000, effectiveFrom: new Date() })).rejects.toMatchObject({ code: "FORBIDDEN" });
+      await expect(caller.teacherPortal.contracts.create({ teacherId: 1, contractType: "聘任" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+      await expect(caller.teacherPortal.certificates.verify({ certificateId: 1, decision: "verified" })).rejects.toMatchObject({ code: "FORBIDDEN" });
     }
   );
 
@@ -101,6 +107,22 @@ describe("adminProcedure RBAC enforcement", () => {
     const caller = appRouter.createCaller(ctx);
     await expect(caller.teachers.delete({ id: 1 })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
   });
+});
+
+describe("teacher self-service ownership (payroll / teacherPortal)", () => {
+  // A logged-in account with no linked teachers.userId row (e.g. an admin
+  // account, or a user whose teacher record hasn't been linked yet) must be
+  // rejected, not silently return someone else's data or crash.
+  it.each(["teacher", "super_admin"])(
+    "role=%s with no linked teacher record is rejected, not crashed",
+    async role => {
+      const ctx = createMockContext(role);
+      const caller = appRouter.createCaller(ctx);
+      await expect(caller.payroll.myTodaySchedule()).rejects.toMatchObject({ code: "FORBIDDEN" });
+      await expect(caller.teacherPortal.contracts.myList()).rejects.toMatchObject({ code: "FORBIDDEN" });
+      await expect(caller.teacherPortal.certificates.myList()).rejects.toMatchObject({ code: "FORBIDDEN" });
+    }
+  );
 });
 
 describe("scheduler-solver", () => {
