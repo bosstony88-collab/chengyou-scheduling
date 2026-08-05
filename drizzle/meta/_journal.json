@@ -15,6 +15,13 @@
       "when": 1781223567262,
       "tag": "0001_overrated_norrin_radd",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1785901844616,
+      "tag": "0002_baseline_from_schema",
+      "breakpoints": true
     }
   ]
 }
