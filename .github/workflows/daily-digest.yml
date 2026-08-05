@@ -1,0 +1,32 @@
+name: Daily Digest Cron (non-Manus trigger)
+
+# Calls /api/scheduled/dailyDigest directly, independent of Manus's Heartbeat
+# cron — see docs/decoupling.md. Requires two repo secrets before this does
+# anything: APP_URL (the deployed site's base URL) and CRON_SECRET (must
+# match the CRON_SECRET env var set on the deployed server). Until both are
+# set, this job skips itself instead of failing every night.
+on:
+  schedule:
+    - cron: "0 0 * * *" # 00:00 UTC = 08:00 UTC+8
+  workflow_dispatch: {}
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check configuration
+        id: check
+        run: |
+          if [ -n "${{ secrets.APP_URL }}" ] && [ -n "${{ secrets.CRON_SECRET }}" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::APP_URL and/or CRON_SECRET repo secrets are not set — skipping. See docs/decoupling.md."
+          fi
+
+      - name: Trigger daily digest
+        if: steps.check.outputs.configured == 'true'
+        run: |
+          curl -sS -f -X POST "${{ secrets.APP_URL }}/api/scheduled/dailyDigest" \
+            -H "x-cron-secret: ${{ secrets.CRON_SECRET }}" \
+            -H "content-type: application/json"

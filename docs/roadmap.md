@@ -19,9 +19,12 @@
 
 `Teachers.tsx`／`Courses.tsx`／`Classrooms.tsx` 三個頁面約 90% 邏輯重複（L1分校卡片→L2列表→L3詳情的三層下鑽），適合收斂成一個 `useEntityCrud(config)` + `<EntityManagerPage>`。`DAYS`／`getTimePosition`／科目色彩對照表也在多個頁面各自重複定義，該搬進 `shared/`。這些都是前端檔案內部的事，風險集中在「有沒有肉眼/瀏覽器驗證過畫面沒壞」，這次同樣因為缺乏瀏覽器即時驗證手段而沒動。
 
-## Manus 平台去耦合（P3，完全沒開始）
+## Manus 平台去耦合（P3，部分完成——詳見 docs/decoupling.md）
 
-刻意留到最後：OAuth／Storage／LLM client／Cron 觸發方式全部還綁著 Manus 平台，牽動整站認證，換掉之前需要先決定：新的認證供應商（Auth.js/Clerk/自建JWT）、新的檔案儲存（S3/R2）、新的 LLM SDK 直連方式、新的 cron 排程方式（GitHub Actions cron/Vercel Cron），這些是使用者要先做的技術選型決策，不是我能單方面決定的。
+- ✅ **LLM**：本來就是 OpenAI 相容協定，拿掉隱性的 Manus 網址備援後，換供應商只需要改環境變數，不用碰程式碼。
+- ✅ **Cron**：`/api/scheduled/dailyDigest` 現在有共享密鑰的獨立驗證路徑（`server/_core/cronAuth.ts`），跟原本的 Manus Heartbeat 並存不衝突，附了一份 GitHub Actions workflow 範例。
+- ⚠️ **Storage**：目前沒有任何功能真的在用檔案上傳，但首頁操作手冊下載連結指向 Manus storage，完全離開平台後會 404，需要手動處理（詳見 decoupling.md）。
+- 🔴 **OAuth**：唯一還沒動、也不該我自己動的部分——整站認證都靠它，換掉會影響現職所有人怎麼登入。需要你先決定登入方式（自建 Email+密碼／接 Google OAuth）、部署平台、正式資料庫，這三個問過了還沒收到回覆，先維持現狀避免貿然弄壞唯一能用的驗證機制。
 
 ## 測試現狀的誠實提醒
 

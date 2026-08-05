@@ -212,16 +212,33 @@ const normalizeToolChoice = (
   return toolChoice;
 };
 
-const resolveApiUrl = () =>
-  ENV.forgeApiUrl && ENV.forgeApiUrl.trim().length > 0
-    ? `${ENV.forgeApiUrl.replace(/\/$/, "")}/v1/chat/completions`
-    : "https://forge.manus.im/v1/chat/completions";
-
-const assertApiKey = () => {
+/**
+ * This client already speaks the standard OpenAI chat-completions wire format
+ * (messages/tools/tool_choice/response_format) — it is NOT Manus-proprietary
+ * at the protocol level. The only Manus-specific thing here was silently
+ * falling back to Manus's own gateway URL when BUILT_IN_FORGE_API_URL was
+ * unset. That's removed: outside Manus (where the platform always injects
+ * this var) an unset URL should fail loudly, not silently try to call
+ * forge.manus.im with whatever key happens to be configured.
+ *
+ * To point this at any OpenAI-compatible provider (OpenAI directly, or Claude/
+ * other models via a proxy like OpenRouter or LiteLLM), just set:
+ *   BUILT_IN_FORGE_API_URL=https://api.openai.com   (no /v1 suffix)
+ *   BUILT_IN_FORGE_API_KEY=<that provider's API key>
+ * No code changes needed — see docs/decoupling.md.
+ */
+const assertConfigured = () => {
+  if (!ENV.forgeApiUrl || !ENV.forgeApiUrl.trim()) {
+    throw new Error(
+      "LLM API base URL is not configured. Set BUILT_IN_FORGE_API_URL to an OpenAI-compatible endpoint (see docs/decoupling.md)."
+    );
+  }
   if (!ENV.forgeApiKey) {
-    throw new Error("OPENAI_API_KEY is not configured");
+    throw new Error("BUILT_IN_FORGE_API_KEY is not configured.");
   }
 };
+
+const resolveApiUrl = () => `${ENV.forgeApiUrl.replace(/\/$/, "")}/v1/chat/completions`;
 
 const normalizeResponseFormat = ({
   responseFormat,
@@ -340,7 +357,7 @@ const fetchWithBackoff = async (
 };
 
 export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
-  assertApiKey();
+  assertConfigured();
 
   const {
     messages,
@@ -433,11 +450,9 @@ export type ModelsResponse = {
 };
 
 export async function listLLMModels(): Promise<ModelsResponse> {
-  assertApiKey();
+  assertConfigured();
 
-  const url = ENV.forgeApiUrl && ENV.forgeApiUrl.trim().length > 0
-    ? `${ENV.forgeApiUrl.replace(/\/$/, "")}/v1/models`
-    : "https://forge.manus.im/v1/models";
+  const url = `${ENV.forgeApiUrl.replace(/\/$/, "")}/v1/models`;
 
   const response = await fetchWithBackoff(url, {
     headers: { authorization: `Bearer ${ENV.forgeApiKey}` },

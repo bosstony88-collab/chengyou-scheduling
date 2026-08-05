@@ -7,4 +7,6 @@ export const ENV = {
   isProduction: process.env.NODE_ENV === "production",
   forgeApiUrl: process.env.BUILT_IN_FORGE_API_URL ?? "",
   forgeApiKey: process.env.BUILT_IN_FORGE_API_KEY ?? "",
+  /** Optional. Set to allow non-Manus schedulers to trigger /api/scheduled/* — see server/_core/cronAuth.ts */
+  cronSecret: process.env.CRON_SECRET ?? "",
 };

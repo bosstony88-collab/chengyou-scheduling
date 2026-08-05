@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { sdk } from "./_core/sdk";
+import { authorizeCronRequest } from "./_core/cronAuth";
 import { notifyOwner } from "./_core/notification";
 import { getDb } from "./db";
 import { schedules, teachers, candidates, students, scheduleConfirmations } from "../drizzle/schema";
@@ -12,8 +12,7 @@ import { eq, sql, and, gte, isNull } from "drizzle-orm";
  */
 export async function dailyDigestHandler(req: Request, res: Response) {
   try {
-    const user = await sdk.authenticateRequest(req);
-    if (!user.isCron || !user.taskUid) {
+    if (!(await authorizeCronRequest(req))) {
       return res.status(403).json({ error: "cron-only" });
     }
 
