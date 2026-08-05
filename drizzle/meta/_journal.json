@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1781223377189,
+      "tag": "0000_abnormal_rockslide",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1781223567262,
+      "tag": "0001_overrated_norrin_radd",
+      "breakpoints": true
+    }
+  ]
+}

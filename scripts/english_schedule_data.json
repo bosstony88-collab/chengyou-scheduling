@@ -1,0 +1,861 @@
+{
+  "semester": "115-6",
+  "department": "美語",
+  "schedules": [
+    {
+      "branch": "大有",
+      "courseName": "SF4A",
+      "enrolledCount": 8,
+      "teacher": "Roger",
+      "dayOfWeek": 1,
+      "startTime": "13:00",
+      "endTime": "15:00"
+    },
+    {
+      "branch": "大有",
+      "courseName": "SF2A",
+      "enrolledCount": 19,
+      "teacher": "Roger",
+      "dayOfWeek": 1,
+      "startTime": "16:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "大有",
+      "courseName": "SF5B",
+      "enrolledCount": 17,
+      "teacher": "Roger",
+      "dayOfWeek": 3,
+      "startTime": "16:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "大有",
+      "courseName": "Pre-GEPT 1",
+      "enrolledCount": 14,
+      "teacher": "Roger",
+      "dayOfWeek": 3,
+      "startTime": "18:00",
+      "endTime": "20:00"
+    },
+    {
+      "branch": "大有",
+      "courseName": "SF4A",
+      "enrolledCount": 8,
+      "teacher": "Roger+John",
+      "dayOfWeek": 4,
+      "startTime": "13:00",
+      "endTime": "15:00"
+    },
+    {
+      "branch": "大有",
+      "courseName": "SF2A",
+      "enrolledCount": 19,
+      "teacher": "Roger+John",
+      "dayOfWeek": 4,
+      "startTime": "16:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "大有",
+      "courseName": "DaYou Greeting",
+      "enrolledCount": null,
+      "teacher": "Francis",
+      "dayOfWeek": 5,
+      "startTime": "12:30",
+      "endTime": "13:00"
+    },
+    {
+      "branch": "大有",
+      "courseName": "English Improvement 加強",
+      "enrolledCount": null,
+      "teacher": "Francis",
+      "dayOfWeek": 5,
+      "startTime": "13:00",
+      "endTime": "15:00"
+    },
+    {
+      "branch": "大有",
+      "courseName": "SF5B",
+      "enrolledCount": 17,
+      "teacher": "Roger+Francis",
+      "dayOfWeek": 5,
+      "startTime": "16:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "大有",
+      "courseName": "Pre-GEPT 1",
+      "enrolledCount": 14,
+      "teacher": "Roger+Francis",
+      "dayOfWeek": 5,
+      "startTime": "18:00",
+      "endTime": "20:00"
+    },
+    {
+      "branch": "北門",
+      "courseName": "SF1A",
+      "enrolledCount": 5,
+      "teacher": "Jade",
+      "dayOfWeek": 2,
+      "startTime": "13:00",
+      "endTime": "15:00"
+    },
+    {
+      "branch": "北門",
+      "courseName": "北門繪本班",
+      "enrolledCount": null,
+      "teacher": "Jade",
+      "dayOfWeek": 3,
+      "startTime": "12:30",
+      "endTime": "13:30"
+    },
+    {
+      "branch": "北門",
+      "courseName": "SF3A",
+      "enrolledCount": 7,
+      "teacher": "Erica+Patrick",
+      "dayOfWeek": 3,
+      "startTime": "14:00",
+      "endTime": "16:00"
+    },
+    {
+      "branch": "北門",
+      "courseName": "SF4A",
+      "enrolledCount": 4,
+      "teacher": "Erica+Patrick",
+      "dayOfWeek": 3,
+      "startTime": "16:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "北門",
+      "courseName": "SF6",
+      "enrolledCount": 9,
+      "teacher": "Anthony",
+      "dayOfWeek": 1,
+      "startTime": "16:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "北門",
+      "courseName": "LS1A",
+      "enrolledCount": 6,
+      "teacher": "Anthony",
+      "dayOfWeek": 1,
+      "startTime": "18:00",
+      "endTime": "19:30"
+    },
+    {
+      "branch": "北門",
+      "courseName": "SF6",
+      "enrolledCount": 9,
+      "teacher": "Jade",
+      "dayOfWeek": 4,
+      "startTime": "16:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "北門",
+      "courseName": "LS1A",
+      "enrolledCount": 6,
+      "teacher": "Jade",
+      "dayOfWeek": 4,
+      "startTime": "18:00",
+      "endTime": "19:30"
+    },
+    {
+      "branch": "北門",
+      "courseName": "SF1A",
+      "enrolledCount": 5,
+      "teacher": "Jade+John",
+      "dayOfWeek": 5,
+      "startTime": "14:10",
+      "endTime": "15:00"
+    },
+    {
+      "branch": "北門",
+      "courseName": "SF3A",
+      "enrolledCount": 7,
+      "teacher": "Erica",
+      "dayOfWeek": 5,
+      "startTime": "14:00",
+      "endTime": "16:00"
+    },
+    {
+      "branch": "北門",
+      "courseName": "SF4A",
+      "enrolledCount": 4,
+      "teacher": "Erica",
+      "dayOfWeek": 5,
+      "startTime": "16:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "青二",
+      "courseName": "SF1A",
+      "enrolledCount": null,
+      "teacher": "Livvy",
+      "dayOfWeek": 1,
+      "startTime": "13:30",
+      "endTime": "15:30"
+    },
+    {
+      "branch": "青二",
+      "courseName": "SF3A",
+      "enrolledCount": 8,
+      "teacher": "Erica",
+      "dayOfWeek": 1,
+      "startTime": "16:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "青二",
+      "courseName": "SF9A",
+      "enrolledCount": 12,
+      "teacher": "Erica",
+      "dayOfWeek": 1,
+      "startTime": "18:00",
+      "endTime": "20:00"
+    },
+    {
+      "branch": "青二",
+      "courseName": "SF4A",
+      "enrolledCount": 16,
+      "teacher": "Livvy+Patrick",
+      "dayOfWeek": 3,
+      "startTime": "16:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "青二",
+      "courseName": "SF1A",
+      "enrolledCount": null,
+      "teacher": "Livvy+Anthony",
+      "dayOfWeek": 3,
+      "startTime": "14:00",
+      "endTime": "15:30"
+    },
+    {
+      "branch": "青二",
+      "courseName": "SF3A",
+      "enrolledCount": 8,
+      "teacher": "Erica+Anthony",
+      "dayOfWeek": 3,
+      "startTime": "16:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "青二",
+      "courseName": "Pre-GEPT",
+      "enrolledCount": 12,
+      "teacher": "Erica+Anthony",
+      "dayOfWeek": 3,
+      "startTime": "18:00",
+      "endTime": "20:00"
+    },
+    {
+      "branch": "青二",
+      "courseName": "Chinge Greeting",
+      "enrolledCount": null,
+      "teacher": "Anthony",
+      "dayOfWeek": 4,
+      "startTime": "12:30",
+      "endTime": "13:00"
+    },
+    {
+      "branch": "青二",
+      "courseName": "Chinge English Improvement",
+      "enrolledCount": null,
+      "teacher": "Anthony",
+      "dayOfWeek": 4,
+      "startTime": "13:00",
+      "endTime": "14:30"
+    },
+    {
+      "branch": "青二",
+      "courseName": "Chinge Greeting",
+      "enrolledCount": null,
+      "teacher": "Anthony",
+      "dayOfWeek": 4,
+      "startTime": "17:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "青二",
+      "courseName": "SF4A",
+      "enrolledCount": 16,
+      "teacher": "Livvy",
+      "dayOfWeek": 5,
+      "startTime": "16:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "大成",
+      "courseName": "DaCheng Greeting",
+      "enrolledCount": null,
+      "teacher": "Francis",
+      "dayOfWeek": 3,
+      "startTime": "12:30",
+      "endTime": "13:00"
+    },
+    {
+      "branch": "大成",
+      "courseName": "DaCheng English Improvement 加強",
+      "enrolledCount": null,
+      "teacher": "Francis",
+      "dayOfWeek": 3,
+      "startTime": "13:00",
+      "endTime": "14:00"
+    },
+    {
+      "branch": "大成",
+      "courseName": "SF1A",
+      "enrolledCount": null,
+      "teacher": "Alice+Francis",
+      "dayOfWeek": 3,
+      "startTime": "14:00",
+      "endTime": "15:30"
+    },
+    {
+      "branch": "大成",
+      "courseName": "SF4A",
+      "enrolledCount": 10,
+      "teacher": "Alice+Francis",
+      "dayOfWeek": 3,
+      "startTime": "16:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "大成",
+      "courseName": "SF3A",
+      "enrolledCount": 14,
+      "teacher": "Ashlee+Francis",
+      "dayOfWeek": 3,
+      "startTime": "15:00",
+      "endTime": "16:00"
+    },
+    {
+      "branch": "大成",
+      "courseName": "SF6A",
+      "enrolledCount": 21,
+      "teacher": "Ashlee+Francis",
+      "dayOfWeek": 3,
+      "startTime": "16:00",
+      "endTime": "17:00"
+    },
+    {
+      "branch": "大成",
+      "courseName": "SF9",
+      "enrolledCount": 5,
+      "teacher": "Mindy",
+      "dayOfWeek": 3,
+      "startTime": "16:30",
+      "endTime": "17:30"
+    },
+    {
+      "branch": "大成",
+      "courseName": "SF3B",
+      "enrolledCount": 12,
+      "teacher": "Alice",
+      "dayOfWeek": 1,
+      "startTime": "14:00",
+      "endTime": "16:00"
+    },
+    {
+      "branch": "大成",
+      "courseName": "SF7A+B",
+      "enrolledCount": 20,
+      "teacher": "Alice",
+      "dayOfWeek": 1,
+      "startTime": "16:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "大成",
+      "courseName": "1A 繪本班",
+      "enrolledCount": null,
+      "teacher": "Sally 簡",
+      "dayOfWeek": 2,
+      "startTime": "16:30",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "大成",
+      "courseName": "SF3B",
+      "enrolledCount": 12,
+      "teacher": "Alice+Francis",
+      "dayOfWeek": 4,
+      "startTime": "14:00",
+      "endTime": "16:00"
+    },
+    {
+      "branch": "大成",
+      "courseName": "SF7A+B",
+      "enrolledCount": 20,
+      "teacher": "Alice+Francis",
+      "dayOfWeek": 4,
+      "startTime": "16:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "大成",
+      "courseName": "DaCheng Greeting",
+      "enrolledCount": null,
+      "teacher": "Francis",
+      "dayOfWeek": 4,
+      "startTime": "12:30",
+      "endTime": "13:00"
+    },
+    {
+      "branch": "大成",
+      "courseName": "DaCheng English Improvement 加強",
+      "enrolledCount": null,
+      "teacher": "Francis",
+      "dayOfWeek": 4,
+      "startTime": "13:00",
+      "endTime": "15:00"
+    },
+    {
+      "branch": "大成",
+      "courseName": "SF1A",
+      "enrolledCount": null,
+      "teacher": "Alice",
+      "dayOfWeek": 5,
+      "startTime": "14:30",
+      "endTime": "16:00"
+    },
+    {
+      "branch": "大成",
+      "courseName": "SF4A+B",
+      "enrolledCount": 10,
+      "teacher": "Alice",
+      "dayOfWeek": 5,
+      "startTime": "16:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "大成",
+      "courseName": "SF3A",
+      "enrolledCount": 14,
+      "teacher": "Ashlee",
+      "dayOfWeek": 5,
+      "startTime": "14:30",
+      "endTime": "16:00"
+    },
+    {
+      "branch": "大成",
+      "courseName": "SF6A",
+      "enrolledCount": 21,
+      "teacher": "Ashlee",
+      "dayOfWeek": 5,
+      "startTime": "16:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "大成",
+      "courseName": "SF9",
+      "enrolledCount": 5,
+      "teacher": "Mindy",
+      "dayOfWeek": 5,
+      "startTime": "16:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "大成",
+      "courseName": "DaCheng Greeting",
+      "enrolledCount": null,
+      "teacher": "Francis",
+      "dayOfWeek": 5,
+      "startTime": "18:00",
+      "endTime": "19:00"
+    },
+    {
+      "branch": "中路",
+      "courseName": "ZhoneRoad Greeting",
+      "enrolledCount": null,
+      "teacher": "Francis",
+      "dayOfWeek": 2,
+      "startTime": "12:30",
+      "endTime": "13:00"
+    },
+    {
+      "branch": "中路",
+      "courseName": "SF1A",
+      "enrolledCount": null,
+      "teacher": "Ariel+Francis",
+      "dayOfWeek": 2,
+      "startTime": "13:30",
+      "endTime": "14:30"
+    },
+    {
+      "branch": "中路",
+      "courseName": "SF3A",
+      "enrolledCount": 8,
+      "teacher": "Diana",
+      "dayOfWeek": 3,
+      "startTime": "13:00",
+      "endTime": "15:00"
+    },
+    {
+      "branch": "中路",
+      "courseName": "SF4A",
+      "enrolledCount": 9,
+      "teacher": "Diana",
+      "dayOfWeek": 1,
+      "startTime": "16:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "中路",
+      "courseName": "SF6A",
+      "enrolledCount": null,
+      "teacher": "Diana",
+      "dayOfWeek": 1,
+      "startTime": "18:00",
+      "endTime": "20:00"
+    },
+    {
+      "branch": "中路",
+      "courseName": "SF3A",
+      "enrolledCount": 8,
+      "teacher": "Diana+John",
+      "dayOfWeek": 4,
+      "startTime": "13:00",
+      "endTime": "14:50"
+    },
+    {
+      "branch": "中路",
+      "courseName": "SF4A",
+      "enrolledCount": 9,
+      "teacher": "Diana+Patrick",
+      "dayOfWeek": 4,
+      "startTime": "16:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "中路",
+      "courseName": "SF6A",
+      "enrolledCount": null,
+      "teacher": "Diana+Patrick",
+      "dayOfWeek": 4,
+      "startTime": "18:00",
+      "endTime": "20:00"
+    },
+    {
+      "branch": "中路",
+      "courseName": "SF1A",
+      "enrolledCount": null,
+      "teacher": "Ariel",
+      "dayOfWeek": 5,
+      "startTime": "14:30",
+      "endTime": "16:00"
+    },
+    {
+      "branch": "慈文",
+      "courseName": "TzuWen Greeting",
+      "enrolledCount": null,
+      "teacher": "Anthony",
+      "dayOfWeek": 2,
+      "startTime": "12:30",
+      "endTime": "13:00"
+    },
+    {
+      "branch": "慈文",
+      "courseName": "SF3A",
+      "enrolledCount": 13,
+      "teacher": "Andrea+Anthony",
+      "dayOfWeek": 2,
+      "startTime": "13:00",
+      "endTime": "14:30"
+    },
+    {
+      "branch": "慈文",
+      "courseName": "SF4A",
+      "enrolledCount": 13,
+      "teacher": "Andrea",
+      "dayOfWeek": 2,
+      "startTime": "16:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "慈文",
+      "courseName": "SF9A",
+      "enrolledCount": 9,
+      "teacher": "Andrea",
+      "dayOfWeek": 2,
+      "startTime": "18:30",
+      "endTime": "20:00"
+    },
+    {
+      "branch": "慈文",
+      "courseName": "美語繪本班(基礎)",
+      "enrolledCount": null,
+      "teacher": "Anthony+Cindy",
+      "dayOfWeek": 2,
+      "startTime": "18:30",
+      "endTime": "20:00"
+    },
+    {
+      "branch": "慈文",
+      "courseName": "TzuWen Greeting",
+      "enrolledCount": null,
+      "teacher": "Anthony",
+      "dayOfWeek": 3,
+      "startTime": "12:30",
+      "endTime": "13:00"
+    },
+    {
+      "branch": "慈文",
+      "courseName": "SF1A",
+      "enrolledCount": 7,
+      "teacher": "Andrea+Anthony",
+      "dayOfWeek": 3,
+      "startTime": "13:00",
+      "endTime": "14:30"
+    },
+    {
+      "branch": "慈文",
+      "courseName": "SF6A",
+      "enrolledCount": 9,
+      "teacher": "Ilas",
+      "dayOfWeek": 3,
+      "startTime": "16:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "慈文",
+      "courseName": "SF7A",
+      "enrolledCount": 12,
+      "teacher": "Ilas+Anthony",
+      "dayOfWeek": 3,
+      "startTime": "18:30",
+      "endTime": "19:30"
+    },
+    {
+      "branch": "慈文",
+      "courseName": "TsuWen English Improvement 加強",
+      "enrolledCount": null,
+      "teacher": "Anthony",
+      "dayOfWeek": 3,
+      "startTime": "14:00",
+      "endTime": "15:00"
+    },
+    {
+      "branch": "慈文",
+      "courseName": "SF4B",
+      "enrolledCount": 12,
+      "teacher": "Diana+Anthony",
+      "dayOfWeek": 3,
+      "startTime": "16:00",
+      "endTime": "17:00"
+    },
+    {
+      "branch": "慈文",
+      "courseName": "SF4A",
+      "enrolledCount": 13,
+      "teacher": "Andrea+Anthony",
+      "dayOfWeek": 4,
+      "startTime": "15:00",
+      "endTime": "16:00"
+    },
+    {
+      "branch": "慈文",
+      "courseName": "SF9A",
+      "enrolledCount": 9,
+      "teacher": "Andrea+Anthony",
+      "dayOfWeek": 4,
+      "startTime": "18:30",
+      "endTime": "19:30"
+    },
+    {
+      "branch": "慈文",
+      "courseName": "SF1A",
+      "enrolledCount": 7,
+      "teacher": "Andrea",
+      "dayOfWeek": 1,
+      "startTime": "13:30",
+      "endTime": "14:30"
+    },
+    {
+      "branch": "慈文",
+      "courseName": "SF7A",
+      "enrolledCount": 12,
+      "teacher": "Ilas",
+      "dayOfWeek": 1,
+      "startTime": "18:30",
+      "endTime": "19:30"
+    },
+    {
+      "branch": "慈文",
+      "courseName": "SF6A",
+      "enrolledCount": 9,
+      "teacher": "Ilas+Anthony",
+      "dayOfWeek": 5,
+      "startTime": "16:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "慈文",
+      "courseName": "SF4B",
+      "enrolledCount": 12,
+      "teacher": "Diana",
+      "dayOfWeek": 6,
+      "startTime": "16:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "慈文",
+      "courseName": "SF3A",
+      "enrolledCount": 13,
+      "teacher": "Andrea",
+      "dayOfWeek": 6,
+      "startTime": "13:00",
+      "endTime": "14:30"
+    },
+    {
+      "branch": "慈文",
+      "courseName": "英檢班",
+      "enrolledCount": 6,
+      "teacher": "Livvy",
+      "dayOfWeek": 6,
+      "startTime": "09:00",
+      "endTime": "12:00"
+    },
+    {
+      "branch": "慈文",
+      "courseName": "美語繪本班（進階）",
+      "enrolledCount": null,
+      "teacher": "Anthony+Cindy",
+      "dayOfWeek": 5,
+      "startTime": "18:30",
+      "endTime": "20:00"
+    },
+    {
+      "branch": "莊敬",
+      "courseName": "Zhuang1 English Improvement 加強",
+      "enrolledCount": null,
+      "teacher": "Francis",
+      "dayOfWeek": 1,
+      "startTime": "15:00",
+      "endTime": "17:00"
+    },
+    {
+      "branch": "莊敬",
+      "courseName": "SF2A",
+      "enrolledCount": 14,
+      "teacher": "Daniel+Francis",
+      "dayOfWeek": 1,
+      "startTime": "17:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "莊敬",
+      "courseName": "SF2A",
+      "enrolledCount": 14,
+      "teacher": "Daniel",
+      "dayOfWeek": 3,
+      "startTime": "13:30",
+      "endTime": "14:30"
+    },
+    {
+      "branch": "莊敬",
+      "courseName": "SF4A",
+      "enrolledCount": 11,
+      "teacher": "Maggie+Patrick",
+      "dayOfWeek": 3,
+      "startTime": "13:00",
+      "endTime": "14:50"
+    },
+    {
+      "branch": "莊敬",
+      "courseName": "English Improvement 加強",
+      "enrolledCount": null,
+      "teacher": "Francis",
+      "dayOfWeek": 2,
+      "startTime": "15:00",
+      "endTime": "16:00"
+    },
+    {
+      "branch": "莊敬",
+      "courseName": "SF5A",
+      "enrolledCount": 11,
+      "teacher": "Daniel+Francis",
+      "dayOfWeek": 2,
+      "startTime": "16:30",
+      "endTime": "17:45"
+    },
+    {
+      "branch": "莊敬",
+      "courseName": "Zhuang1 Greeting",
+      "enrolledCount": null,
+      "teacher": "Francis",
+      "dayOfWeek": 2,
+      "startTime": "17:30",
+      "endTime": "19:00"
+    },
+    {
+      "branch": "莊敬",
+      "courseName": "SF7A",
+      "enrolledCount": 4,
+      "teacher": "Daniel",
+      "dayOfWeek": 3,
+      "startTime": "16:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "莊敬",
+      "courseName": "SF8A",
+      "enrolledCount": 4,
+      "teacher": "Daniel",
+      "dayOfWeek": 3,
+      "startTime": "18:00",
+      "endTime": "19:00"
+    },
+    {
+      "branch": "莊敬",
+      "courseName": "繪本班",
+      "enrolledCount": 9,
+      "teacher": "Daniel",
+      "dayOfWeek": 5,
+      "startTime": "13:30",
+      "endTime": "14:30"
+    },
+    {
+      "branch": "莊敬",
+      "courseName": "SF4A",
+      "enrolledCount": 11,
+      "teacher": "Maggie",
+      "dayOfWeek": 5,
+      "startTime": "13:30",
+      "endTime": "15:00"
+    },
+    {
+      "branch": "莊敬",
+      "courseName": "SF7A",
+      "enrolledCount": 4,
+      "teacher": "Daniel+John",
+      "dayOfWeek": 5,
+      "startTime": "16:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "莊敬",
+      "courseName": "SF5A",
+      "enrolledCount": 11,
+      "teacher": "Daniel+John",
+      "dayOfWeek": 5,
+      "startTime": "16:00",
+      "endTime": "18:00"
+    },
+    {
+      "branch": "莊敬",
+      "courseName": "SF8A",
+      "enrolledCount": 4,
+      "teacher": "Daniel+John",
+      "dayOfWeek": 5,
+      "startTime": "18:00",
+      "endTime": "19:00"
+    }
+  ]
+}

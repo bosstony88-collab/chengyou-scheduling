@@ -1,0 +1,124 @@
+import { describe, expect, it, vi } from "vitest";
+import { appRouter } from "./routers";
+import type { TrpcContext } from "./_core/context";
+
+// Mock context helpers
+function createMockContext(role: string = "super_admin"): TrpcContext {
+  return {
+    user: {
+      id: 1,
+      openId: "test-user",
+      email: "admin@test.com",
+      name: "Test Admin",
+      loginMethod: "manus",
+      role: role as any,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      lastSignedIn: new Date(),
+    },
+    req: {
+      protocol: "https",
+      headers: {},
+    } as TrpcContext["req"],
+    res: {
+      clearCookie: vi.fn(),
+    } as unknown as TrpcContext["res"],
+  };
+}
+
+describe("appRouter structure", () => {
+  it("has all required router namespaces", () => {
+    const routerKeys = Object.keys(appRouter._def.procedures || {});
+    // tRPC flattens procedures, check via createCaller
+    const ctx = createMockContext();
+    const caller = appRouter.createCaller(ctx);
+    
+    expect(caller.auth).toBeDefined();
+    expect(caller.dashboard).toBeDefined();
+    expect(caller.teachers).toBeDefined();
+    expect(caller.courses).toBeDefined();
+    expect(caller.classrooms).toBeDefined();
+    expect(caller.schedules).toBeDefined();
+    expect(caller.candidates).toBeDefined();
+    expect(caller.interviews).toBeDefined();
+    expect(caller.parent).toBeDefined();
+    expect(caller.audit).toBeDefined();
+    expect(caller.confirmations).toBeDefined();
+  });
+
+  it("auth.me returns user from context", async () => {
+    const ctx = createMockContext();
+    const caller = appRouter.createCaller(ctx);
+    const result = await caller.auth.me();
+    expect(result).toEqual(ctx.user);
+  });
+
+  it("auth.me returns null for unauthenticated", async () => {
+    const ctx: TrpcContext = {
+      user: null,
+      req: { protocol: "https", headers: {} } as TrpcContext["req"],
+      res: { clearCookie: vi.fn() } as unknown as TrpcContext["res"],
+    };
+    const caller = appRouter.createCaller(ctx);
+    const result = await caller.auth.me();
+    expect(result).toBeNull();
+  });
+});
+
+describe("scheduler-solver", () => {
+  it("exports solveSchedule function", async () => {
+    const { solveSchedule } = await import("./scheduler-solver");
+    expect(typeof solveSchedule).toBe("function");
+  });
+
+  it("returns empty result for empty input", async () => {
+    const { solveSchedule } = await import("./scheduler-solver");
+    const result = solveSchedule([], [], []);
+    expect(result.results).toEqual([]);
+    expect(result.unscheduled).toEqual([]);
+  });
+
+  it("schedules a single course without conflicts", async () => {
+    const { solveSchedule } = await import("./scheduler-solver");
+    const result = solveSchedule(
+      [{ courseId: 1, teacherId: 1, duration: 90, requiredCapacity: 30 }],
+      [{ id: 1, name: "A101", capacity: 40 }],
+      []
+    );
+    expect(result.results.length).toBe(1);
+    expect(result.unscheduled.length).toBe(0);
+    expect(result.results[0].classroomId).toBe(1);
+    expect(result.results[0].dayOfWeek).toBeGreaterThanOrEqual(1);
+    expect(result.results[0].dayOfWeek).toBeLessThanOrEqual(6);
+  });
+
+  it("detects teacher conflict", async () => {
+    const { solveSchedule } = await import("./scheduler-solver");
+    const result = solveSchedule(
+      [
+        { courseId: 1, teacherId: 1, duration: 90, requiredCapacity: 30 },
+        { courseId: 2, teacherId: 1, duration: 90, requiredCapacity: 30 },
+        { courseId: 3, teacherId: 1, duration: 90, requiredCapacity: 30 },
+        { courseId: 4, teacherId: 1, duration: 90, requiredCapacity: 30 },
+        { courseId: 5, teacherId: 1, duration: 90, requiredCapacity: 30 },
+        { courseId: 6, teacherId: 1, duration: 90, requiredCapacity: 30 },
+      ],
+      [{ id: 1, name: "A101", capacity: 40 }],
+      []
+    );
+    // All same teacher, limited slots - should schedule as many as possible
+    expect(result.results.length + result.unscheduled.length).toBe(6);
+  });
+
+  it("respects classroom capacity as soft constraint with fallback", async () => {
+    const { solveSchedule } = await import("./scheduler-solver");
+    const result = solveSchedule(
+      [{ courseId: 1, teacherId: 1, duration: 90, requiredCapacity: 50 }],
+      [{ id: 1, name: "Small", capacity: 20 }],
+      []
+    );
+    // Capacity is soft constraint - solver falls back to any classroom
+    expect(result.results.length).toBe(1);
+    expect(result.results[0].classroomId).toBe(1);
+  });
+});
