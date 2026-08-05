@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { getDb } from "./db";
 import { schedules, courses, teachers, classrooms } from "../drizzle/schema";
 import { eq, and, isNull, sql } from "drizzle-orm";
+import { sdk } from "./_core/sdk";
 
 const DAYS = ["", "週一", "週二", "週三", "週四", "週五", "週六", "週日"];
 
@@ -70,6 +71,17 @@ ${sortedTimes.map(time => `<tr>
 
 export async function handleTimetablePdf(req: Request, res: Response) {
   try {
+    try {
+      const user = await sdk.authenticateRequest(req);
+      if (!user) {
+        res.status(401).json({ error: "請先登入" });
+        return;
+      }
+    } catch {
+      res.status(401).json({ error: "請先登入" });
+      return;
+    }
+
     const { semester, branch, format } = req.query as { semester?: string; branch?: string; format?: string };
     if (!semester || !branch) {
       res.status(400).json({ error: "Missing semester or branch" });

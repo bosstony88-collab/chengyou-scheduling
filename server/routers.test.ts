@@ -65,6 +65,44 @@ describe("appRouter structure", () => {
   });
 });
 
+describe("adminProcedure RBAC enforcement", () => {
+  // Regression test for the RBAC bypass: adminProcedure used to only check
+  // `!!ctx.user` (any logged-in user, any role) instead of checking role
+  // membership. This must reject non-admin roles and accept admin roles.
+  it.each(["teacher", "parent", "user"])(
+    "rejects role=%s from an admin-only mutation",
+    async role => {
+      const ctx = createMockContext(role);
+      const caller = appRouter.createCaller(ctx);
+      await expect(caller.teachers.delete({ id: 1 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+      await expect(caller.students.list()).rejects.toMatchObject({ code: "FORBIDDEN" });
+    }
+  );
+
+  it.each(["super_admin", "hr_admin", "scheduler_admin"])(
+    "does not reject role=%s from adminProcedure with FORBIDDEN",
+    async role => {
+      const ctx = createMockContext(role);
+      const caller = appRouter.createCaller(ctx);
+      // No live DB in this test env, so the call may still fail — the point is
+      // it must fail for a DB/runtime reason, never with the RBAC FORBIDDEN code.
+      await caller.teachers.delete({ id: 1 }).catch(err => {
+        expect(err.code).not.toBe("FORBIDDEN");
+      });
+    }
+  );
+
+  it("rejects unauthenticated (no user) with UNAUTHORIZED, not FORBIDDEN", async () => {
+    const ctx: TrpcContext = {
+      user: null,
+      req: { protocol: "https", headers: {} } as TrpcContext["req"],
+      res: { clearCookie: vi.fn() } as unknown as TrpcContext["res"],
+    };
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.teachers.delete({ id: 1 })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
+});
+
 describe("scheduler-solver", () => {
   it("exports solveSchedule function", async () => {
     const { solveSchedule } = await import("./scheduler-solver");

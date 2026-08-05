@@ -130,10 +130,13 @@ export const warroomRouter = router({
       const avgLoad = totalTeachers?.cnt ? Math.round(weeklyHours / totalTeachers.cnt) : 0;
 
       // ─── KPI 7: 衝堂數（涉及衝突的排課數，與分校課表一致） ─────
+      // NOTE: previously spliced `branchFilter` directly into the query text via
+      // sql.raw() — a SQL-injection hole (input is a bare z.string(), unrestricted).
+      // Rewritten to drizzle's parameterized sql`` tag.
       const branchJoin = branchFilter
-        ? `INNER JOIN courses c1 ON c1.id = s1.courseId AND c1.branch = '${branchFilter}'
-           INNER JOIN courses c2 ON c2.id = s2.courseId AND c2.branch = '${branchFilter}'`
-        : ``;
+        ? sql`INNER JOIN courses c1 ON c1.id = s1.courseId AND c1.branch = ${branchFilter}
+           INNER JOIN courses c2 ON c2.id = s2.courseId AND c2.branch = ${branchFilter}`
+        : sql``;
       const conflictRows = await db.select({
         cnt: sql<number>`count(*)`
       }).from(sql`(
@@ -145,7 +148,7 @@ export const warroomRouter = router({
           AND s1.status != 'cancelled' AND s2.status != 'cancelled'
           AND s1.startTime < s2.endTime AND s1.endTime > s2.startTime
           AND (s1.teacherId = s2.teacherId OR s1.classroomId = s2.classroomId)
-        ${sql.raw(branchJoin)}
+        ${branchJoin}
         WHERE s1.semester = ${semester}
       ) conflicts`);
       const conflictCount = conflictRows[0]?.cnt || 0;
@@ -1091,8 +1094,15 @@ export const warroomRouter = router({
       { field: '時薪', total, missing: Number(t.missingRate), rate: Math.round((1 - Number(t.missingRate)/total) * 100) },
     ];
     // 2. Conflicts
-    const brJoin = br ? `INNER JOIN courses c1 ON c1.id = s1.courseId AND c1.branch = '${br}' INNER JOIN courses c2 ON c2.id = s2.courseId AND c2.branch = '${br}'` : '';
-    const [conflictRows] = await db.execute(sql.raw(`
+    // NOTE: previously built via string-concatenated sql.raw() with `br`/`sem`
+    // spliced directly into the query text — a real SQL-injection hole, since
+    // this procedure's input is a bare z.string() with no character
+    // restriction. Rewritten to use drizzle's parameterized sql`` tag, same
+    // pattern already used correctly everywhere else in this file.
+    const brJoin = br
+      ? sql`INNER JOIN courses c1 ON c1.id = s1.courseId AND c1.branch = ${br} INNER JOIN courses c2 ON c2.id = s2.courseId AND c2.branch = ${br}`
+      : sql``;
+    const [conflictRows] = await db.execute(sql`
       SELECT COUNT(*) as cnt FROM (
         SELECT DISTINCT s1.id FROM schedules s1
         INNER JOIN schedules s2 ON s1.id != s2.id
@@ -1102,34 +1112,35 @@ export const warroomRouter = router({
           AND s1.startTime < s2.endTime AND s1.endTime > s2.startTime
           AND (s1.teacherId = s2.teacherId OR s1.classroomId = s2.classroomId)
         ${brJoin}
-        WHERE s1.semester = '${sem}'
+        WHERE s1.semester = ${sem}
       ) conflicts
-    `));
+    `);
     const conflicts = Number((conflictRows as any)[0]?.cnt) || 0;
     // 3. Fill rate (courses.minEnrollment is the target, enrolledCount is actual)
-    const brFilter2 = br ? `AND cr.branch = '${br}'` : '';
-    const [fillRows] = await db.execute(sql.raw(`
+    const brFilter2 = br ? sql`AND cr.branch = ${br}` : sql``;
+    const [fillRows] = await db.execute(sql`
       SELECT COUNT(*) as totalSched,
         AVG(CASE WHEN c.minEnrollment > 0 THEN LEAST(c.enrolledCount / c.minEnrollment * 100, 100) ELSE 0 END) as avgFill
       FROM schedules s
       JOIN classrooms cr ON s.classroomId = cr.id
       JOIN courses c ON s.courseId = c.id
-      WHERE s.deletedAt IS NULL AND s.status != 'cancelled' AND s.semester = '${sem}' ${brFilter2}
-    `));
+      WHERE s.deletedAt IS NULL AND s.status != 'cancelled' AND s.semester = ${sem} ${brFilter2}
+    `);
     const fillRate = Math.round(Number((fillRows as any)[0]?.avgFill) || 0);
     // 4. Room utilization
-    const [roomRows] = await db.execute(sql.raw(`
+    const brFilterClassrooms = br ? sql`AND branch = ${br}` : sql``;
+    const [roomRows] = await db.execute(sql`
       SELECT COUNT(DISTINCT CONCAT(s.classroomId, '-', s.dayOfWeek, '-', s.startTime)) as usedSlots,
-        (SELECT COUNT(*) FROM classrooms WHERE deletedAt IS NULL AND isActive = 1 ${brFilter2.replace('cr.', '')}) * 5 * 6 as totalSlots
+        (SELECT COUNT(*) FROM classrooms WHERE deletedAt IS NULL AND isActive = 1 ${brFilterClassrooms}) * 5 * 6 as totalSlots
       FROM schedules s JOIN classrooms cr ON s.classroomId = cr.id
-      WHERE s.deletedAt IS NULL AND s.status != 'cancelled' AND s.semester = '${sem}' ${brFilter2}
-    `));
+      WHERE s.deletedAt IS NULL AND s.status != 'cancelled' AND s.semester = ${sem} ${brFilter2}
+    `);
     const roomUtil = Math.round(Number((roomRows as any)[0]?.usedSlots) / Math.max(Number((roomRows as any)[0]?.totalSlots), 1) * 100);
     // 5. Low enrollment (enrolledCount < minEnrollment)
-    const [lowRows] = await db.execute(sql.raw(`
+    const [lowRows] = await db.execute(sql`
       SELECT COUNT(*) as cnt FROM courses WHERE deletedAt IS NULL AND isActive = 1 AND minEnrollment > 0 AND enrolledCount < minEnrollment
-      ${br ? `AND branch = '${br}'` : ''}
-    `));
+      ${br ? sql`AND branch = ${br}` : sql``}
+    `);
     const lowEnrollCount = Number((lowRows as any)[0]?.cnt) || 0;
     // 6. Recommendations
     const recommendations: string[] = [];
