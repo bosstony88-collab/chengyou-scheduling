@@ -205,6 +205,40 @@ export async function checkConflict(teacherId: number, classroomId: number, dayO
   };
 }
 
+/**
+ * Counts distinct schedules that are part of at least one conflicting pair
+ * (same teacher OR same classroom, same day, overlapping time, same semester,
+ * excluding cancelled/deleted rows on both sides).
+ *
+ * This used to be copy-pasted with slightly different filters in three
+ * places (warroom.board's KPI7, warroom.dataQuality, alerts.checkAndNotify),
+ * which is exactly how the "戰情室 vs 課表頁面衝堂數字不一致" bug happened —
+ * one call site's WHERE clause could drift from the others without anyone
+ * noticing. Single source of truth now; extend here, not at call sites.
+ */
+export async function countConflictPairs(semester: string, branch?: string): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+  const branchJoin = branch
+    ? sql`INNER JOIN courses c1 ON c1.id = s1.courseId AND c1.branch = ${branch}
+        INNER JOIN courses c2 ON c2.id = s2.courseId AND c2.branch = ${branch}`
+    : sql``;
+  const [rows] = await db.execute(sql`
+    SELECT COUNT(*) as cnt FROM (
+      SELECT DISTINCT s1.id FROM schedules s1
+      INNER JOIN schedules s2 ON s1.id != s2.id
+        AND s1.dayOfWeek = s2.dayOfWeek AND s1.semester = s2.semester
+        AND s1.deletedAt IS NULL AND s2.deletedAt IS NULL
+        AND s1.status != 'cancelled' AND s2.status != 'cancelled'
+        AND s1.startTime < s2.endTime AND s1.endTime > s2.startTime
+        AND (s1.teacherId = s2.teacherId OR s1.classroomId = s2.classroomId)
+      ${branchJoin}
+      WHERE s1.semester = ${semester}
+    ) conflicts
+  `);
+  return Number((rows as any)[0]?.cnt) || 0;
+}
+
 // ─── Candidates ───────────────────────────────────────────
 export async function listCandidates(stage?: string) {
   const db = await getDb();

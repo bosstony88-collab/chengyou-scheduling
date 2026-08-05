@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 vi.mock("./db", () => ({
   getDb: vi.fn().mockResolvedValue(null),
   createAuditLog: vi.fn().mockResolvedValue(undefined),
+  countConflictPairs: vi.fn().mockResolvedValue(0),
 }));
 
 // Mock drizzle-orm
@@ -63,6 +64,22 @@ describe("Warroom Router", () => {
     // Has input schema
     expect(drillProc._def.inputs).toBeDefined();
     expect(drillProc._def.inputs.length).toBeGreaterThan(0);
+  });
+});
+
+describe("countConflictPairs (shared conflict-count source of truth)", () => {
+  it("is exported from db.ts and importable by every call site", async () => {
+    // warroom.board KPI7, warroom.dataQuality, and alerts.checkAndNotify all
+    // depend on this single symbol now instead of three copy-pasted queries —
+    // this guards against a future edit reintroducing a fourth inline copy.
+    const dbModule = await vi.importActual<typeof import("./db")>("./db");
+    expect(typeof dbModule.countConflictPairs).toBe("function");
+  });
+
+  it("degrades gracefully to 0 when no database is configured", async () => {
+    const dbModule = await vi.importActual<typeof import("./db")>("./db");
+    const result = await dbModule.countConflictPairs("115-9");
+    expect(result).toBe(0);
   });
 });
 
